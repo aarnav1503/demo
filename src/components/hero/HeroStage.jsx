@@ -7,37 +7,64 @@ import { MEDIA } from '../../data/products';
 
 const DEFAULT_BOX_ANGLE = { rx: 16, ry: 28 };
 
-/* Smooth 6-segment cylindrical corner geometry (R = 26px) for gap-free rounded 3D carton */
-const CORNER_R = 26;
-const CORNER_ANGLES = [7.5, 22.5, 37.5, 52.5, 67.5, 82.5];
-const CORNER_STRIPS = ['tr', 'tl', 'br', 'bl'].flatMap((corner) =>
-  CORNER_ANGLES.map((deg, idx) => {
-    const rad = (deg * Math.PI) / 180;
-    const dx = Number((CORNER_R * (1 - Math.sin(rad))).toFixed(2));
-    const dy = Number((CORNER_R * (1 - Math.cos(rad))).toFixed(2));
-    const isTop = corner[0] === 't';
-    const isRight = corner[1] === 'r';
-    const rotZ = isTop
-      ? isRight ? deg : -deg
-      : isRight ? 180 - deg : deg - 180;
+/* Sculpted 3D Rounded Carton Shell (curves Front -> Left/Right/Top/Bottom AND all 4 corners) */
+const FRONT_LIP_STEPS = [
+  { dz: 0.5, out: 2.2, r: 28, c: '#f6fafa' },
+  { dz: 1.5, out: 5.0, r: 31, c: '#f2f7f8' },
+  { dz: 3.0, out: 7.7, r: 34, c: '#edf4f5' },
+  { dz: 5.0, out: 10.0, r: 36, c: '#e8f0f2' },
+  { dz: 7.4, out: 11.4, r: 37, c: '#e4eef0' },
+  { dz: 9.8, out: 12.0, r: 38, c: '#e1ebed' },
+  { dz: 12.0, out: 12.0, r: 38, c: '#dee9eb' },
+];
 
-    // Soft daylight wrap shading around the curved paperboard shoulder
-    const light = isTop
-      ? Math.round(252 - (deg / 90) * (isRight ? 18 : 12))
-      : Math.round(168 + (deg / 90) * (isRight ? 54 : 46));
-    const bg = `rgb(${light - 4}, ${light}, ${Math.min(255, light + 2)})`;
+const BODY_MID_STEPS = Array.from({ length: 13 }, (_, i) => {
+  const t = 1 - (i / 12) * 2; // +1 (front shoulder) -> -1 (back shoulder)
+  const shade = i / 12;
+  const rC = Math.round(220 - shade * 38);
+  const gC = Math.round(231 - shade * 34);
+  const bC = Math.round(233 - shade * 31);
+  return { t, out: 12.0, r: 38, c: `rgb(${rC}, ${gC}, ${bC})` };
+});
 
-    return {
-      key: `${corner}-${idx}`,
-      style: {
-        [isTop ? 'top' : 'bottom']: `calc(${dy}px - var(--box-half))`,
-        [isRight ? 'right' : 'left']: `calc(${dx}px - 4px)`,
-        transform: `rotateZ(${rotZ}deg) rotateX(90deg)`,
-        backgroundColor: bg,
-      },
-    };
-  })
-);
+const BACK_LIP_STEPS = [
+  { dz: 12.0, out: 12.0, r: 38, c: '#b6c9cd' },
+  { dz: 9.6, out: 11.4, r: 37, c: '#afc3c7' },
+  { dz: 7.0, out: 10.0, r: 36, c: '#a6bac0' },
+  { dz: 4.4, out: 7.6, r: 34, c: '#9eb2b8' },
+  { dz: 2.2, out: 4.8, r: 31, c: '#95aab0' },
+  { dz: 0.6, out: 1.8, r: 28, c: '#8ca2a8' },
+];
+
+const SHELL_SLICES = [
+  ...FRONT_LIP_STEPS.map((s, i) => ({
+    key: `fl-${i}`,
+    style: {
+      inset: `-${s.out}px`,
+      borderRadius: `${s.r}px`,
+      backgroundColor: s.c,
+      transform: `translateZ(calc(var(--box-half) - ${s.dz}px))`,
+    },
+  })),
+  ...BODY_MID_STEPS.map((s, i) => ({
+    key: `bm-${i}`,
+    style: {
+      inset: `-${s.out}px`,
+      borderRadius: `${s.r}px`,
+      backgroundColor: s.c,
+      transform: `translateZ(calc((var(--box-half) - 12px) * ${s.t.toFixed(4)}))`,
+    },
+  })),
+  ...BACK_LIP_STEPS.map((s, i) => ({
+    key: `bl-${i}`,
+    style: {
+      inset: `-${s.out}px`,
+      borderRadius: `${s.r}px`,
+      backgroundColor: s.c,
+      transform: `translateZ(calc((var(--box-half) - ${s.dz}px) * -1))`,
+    },
+  })),
+];
 
 const HERO_SLIDES = [
   {
@@ -179,6 +206,15 @@ export function HeroStage() {
       if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
     };
 
+    const resetToOrigin = (duration = 2.1, ease = 'power3.out') => {
+      angleRef.current = { rx: DEFAULT_BOX_ANGLE.rx, ry: DEFAULT_BOX_ANGLE.ry };
+      applyAngle(DEFAULT_BOX_ANGLE.rx, DEFAULT_BOX_ANGLE.ry, duration, ease);
+      if (glareRef.current) {
+        glareRef.current.style.background =
+          'radial-gradient(circle at 26% 16%, rgba(255,255,255,0.18) 0%, transparent 56%)';
+      }
+    };
+
     const onUp = (e) => {
       if (!dragRef.current.active) return;
       dragRef.current.active = false;
@@ -186,15 +222,12 @@ export function HeroStage() {
       if (el.releasePointerCapture && el.hasPointerCapture?.(e.pointerId)) {
         el.releasePointerCapture(e.pointerId);
       }
+      resetToOrigin(2.1, 'power3.out');
     };
 
     const onLeave = () => {
       if (dragRef.current.active) return;
-      applyAngle(angleRef.current.rx, angleRef.current.ry, 0.85, 'power3.out');
-      if (glareRef.current) {
-        glareRef.current.style.background =
-          'radial-gradient(circle at 26% 16%, rgba(255,255,255,0.18) 0%, transparent 56%)';
-      }
+      resetToOrigin(1.8, 'power3.out');
     };
 
     el.addEventListener('pointerdown', onDown);
@@ -296,20 +329,15 @@ export function HeroStage() {
             </div>
           </div>
 
-          {/* Smooth Rounded 3D Corner Cylinders (26px radius, gap-free from every angle) */}
-          {CORNER_STRIPS.map((strip) => (
+          {/* Sculpted Solid Rounded Shell (curves smoothly from Front to EVERY side & corner) */}
+          {SHELL_SLICES.map((slice) => (
             <div
-              key={strip.key}
-              className="med-box__face med-box__corner-strip"
-              style={strip.style}
+              key={slice.key}
+              className="med-box__shell-slice"
+              style={slice.style}
               aria-hidden="true"
             />
           ))}
-
-          {/* Smooth Folded Cardboard Edge Bevels along straight stretches */}
-          <div className="med-box__edge med-box__edge--fr" aria-hidden="true" />
-          <div className="med-box__edge med-box__edge--fl" aria-hidden="true" />
-          <div className="med-box__edge med-box__edge--ft" aria-hidden="true" />
 
           {/* Main Carton Front Face */}
           <div className="ov-hero ov-hero--soft med-box__front">

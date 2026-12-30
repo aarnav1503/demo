@@ -282,13 +282,14 @@
    FULL 6-SIDED 3D MEDICINE CARTON BOX (Studio 3/4 Product Shot)
    ========================================================================== */
 .med-box-scene {
-  --box-depth: 196px;
-  --box-half: 98px;
+  --box-depth: 172px;
+  --box-half: 86px;
+  --wall-depth: 148px;
   position: relative;
   perspective: 2100px;
   /* Matched studio camera for the dynamic left-leading, bottom-visible 3D box angle */
   perspective-origin: 86% 6%;
-  padding: 28px 24px 104px 28px;
+  padding: 36px 36px 116px 40px;
   max-width: 1120px;
   width: 100%;
   margin-inline: auto;
@@ -317,91 +318,32 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* True Cylindrical Rounded Corner Arc Strips (R = 26px) */
-.med-box__corner-strip {
-  width: 8px;
-  height: var(--box-depth);
-  pointer-events: none;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  outline: 0.5px solid transparent;
-  z-index: 2;
-}
-
-/* Smooth Folded Paperboard Straight Edge Bevels (meet the 26px curved corners) */
-.med-box__edge {
+/* Sculpted Solid Rounded Shell Slices (12px curved lip wrapping Front -> every side & corner) */
+.med-box__shell-slice {
   position: absolute;
   pointer-events: none;
-  outline: 1px solid transparent;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  z-index: 4;
+  z-index: 1;
 }
 
-.med-box__edge--fr {
-  top: 26px;
-  bottom: 26px;
-  right: -3px;
-  width: 6px;
-  background: linear-gradient(
-    90deg,
-    rgba(232, 242, 244, 0.45) 0%,
-    rgba(255, 255, 255, 0.94) 50%,
-    rgba(224, 236, 239, 0.72) 100%
-  );
-  transform: translateZ(calc(var(--box-half) + 0.25px)) rotateY(45deg);
-  filter: blur(0.35px);
-}
-
-.med-box__edge--fl {
-  top: 26px;
-  bottom: 26px;
-  left: -3px;
-  width: 6px;
-  background: linear-gradient(
-    90deg,
-    rgba(218, 232, 235, 0.65) 0%,
-    rgba(255, 255, 255, 0.88) 50%,
-    rgba(232, 242, 244, 0.45) 100%
-  );
-  transform: translateZ(calc(var(--box-half) + 0.25px)) rotateY(-45deg);
-  filter: blur(0.35px);
-}
-
-.med-box__edge--ft {
-  left: 26px;
-  right: 26px;
-  top: -3px;
-  height: 6px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(248, 252, 252, 0.88) 52%,
-    rgba(220, 234, 237, 0.42) 100%
-  );
-  transform: translateZ(calc(var(--box-half) + 0.25px)) rotateX(45deg);
-  filter: blur(0.35px);
-}
-
-/* Front Printed Face of the Medicine Carton (sculpted 26px rounded corners) */
+/* Front Printed Face of the Medicine Carton (sculpted 26px corners nestled into 12px curved lip) */
 .med-box__front {
   position: relative;
   transform: translateZ(var(--box-half));
   transform-style: preserve-3d;
   overflow: visible;
   min-height: clamp(370px, calc(100vh - 340px), 460px);
-  outline: 1px solid transparent;
+  z-index: 5;
 }
 
 .med-box__front.ov-hero--soft {
   border-radius: 26px;
   border: 0;
   box-shadow:
-    inset 0 0 0 1.5px rgba(255, 255, 255, 0.72),
-    inset 0 14px 28px -18px rgba(255, 255, 255, 0.78),
-    inset -16px 0 30px -18px rgba(255, 255, 255, 0.72),
-    inset 14px 0 26px -20px rgba(255, 255, 255, 0.55),
-    inset 0 -10px 24px -18px rgba(14, 107, 115, 0.28);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.58),
+    inset 0 16px 32px -20px rgba(255, 255, 255, 0.65),
+    inset 16px 0 30px -20px rgba(255, 255, 255, 0.52),
+    inset -16px 0 30px -20px rgba(255, 255, 255, 0.45),
+    inset 0 -18px 34px -22px rgba(10, 38, 42, 0.42);
 }
 
 /* Solid Rounded Back Panel */
@@ -447,25 +389,26 @@
   opacity: 0.88;
 }
 
-/* Top Tuck-In Carton Lid (flush between 26px curved corners) */
+/* Top Tuck-In Carton Lid (flush against 12px curved lip & 38px corner radius) */
 .med-box__top {
   top: calc(var(--box-half) * -1);
   left: 26px;
   right: 26px;
-  height: var(--box-depth);
+  height: var(--wall-depth);
   border-radius: 0;
   background:
-    linear-gradient(180deg, #e1edef 0%, #f4f8f9 30%, #fbfdfd 76%, #ffffff 100%);
+    linear-gradient(180deg, #b8cbcf 0%, #dde8ea 48%, #e4eef0 100%);
   border: 0;
   box-shadow:
-    inset 0 -16px 26px -14px rgba(255, 255, 255, 0.96),
-    inset 0 12px 24px -16px rgba(16, 44, 49, 0.12);
+    inset 0 -14px 22px -12px rgba(255, 255, 255, 0.55),
+    inset 0 12px 24px -16px rgba(16, 44, 49, 0.14);
   transform: rotateX(90deg);
   display: flex;
   align-items: flex-end;
   justify-content: center;
   padding: 0 2.5rem 1.35rem;
   overflow: hidden;
+  z-index: 2;
 }
 
 .med-box__top-crease {
@@ -515,30 +458,31 @@
   font-weight: 600;
 }
 
-/* Shaded Bottom Underside (flush between 26px curved corners) */
+/* Shaded Bottom Underside (flush against 12px curved lip & 38px corner radius) */
 .med-box__bottom {
   bottom: calc(var(--box-half) * -1);
   left: 26px;
   right: 26px;
-  height: var(--box-depth);
+  height: var(--wall-depth);
   border-radius: 0;
-  background: linear-gradient(180deg, #8aa5aa 0%, #b4c9cd 100%);
+  background: linear-gradient(180deg, #e1ebed 0%, #cfdee1 46%, #b6c9cd 100%);
   border: 0;
-  box-shadow: inset 0 12px 24px -14px rgba(16, 44, 49, 0.22);
+  box-shadow: inset 0 10px 22px -12px rgba(255, 255, 255, 0.35);
   transform: rotateX(-90deg);
+  z-index: 2;
 }
 
-/* Side Printed Carton Panels (flush between 26px curved corners) */
+/* Side Printed Carton Panels (flush against 12px curved lip & 38px corner radius) */
 .med-box__side {
   top: 26px;
   bottom: 26px;
-  width: var(--box-depth);
+  width: var(--wall-depth);
   border-radius: 0;
-  background: linear-gradient(180deg, #f5fafb 0%, #e7f0f2 48%, #d2e0e3 100%);
+  background: linear-gradient(180deg, #e4eef0 0%, #d5e2e5 52%, #bfd0d4 100%);
   border: 0;
   box-shadow:
-    inset 18px 0 26px -14px rgba(255, 255, 255, 0.88),
-    inset -18px 0 26px -16px rgba(16, 44, 49, 0.12);
+    inset 18px 0 26px -14px rgba(255, 255, 255, 0.42),
+    inset -18px 0 26px -16px rgba(16, 44, 49, 0.10);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -546,21 +490,21 @@
   padding: 1.3rem 0.95rem 1.2rem;
   overflow: hidden;
   text-align: center;
+  z-index: 2;
 }
 
 .med-box__side--right {
   right: calc(var(--box-half) * -1);
+  background: linear-gradient(90deg, #e4eef0 0%, #d5e2e5 52%, #b8cace 100%);
   transform: rotateY(90deg);
 }
 
 .med-box__side--left {
   left: calc(var(--box-half) * -1);
-  background: linear-gradient(180deg, #f1f7f8 0%, #e1ecef 52%, #cedde0 100%);
+  background: linear-gradient(90deg, #b8cace 0%, #d5e2e5 48%, #e4eef0 100%);
   box-shadow:
-    inset -18px 0 26px -14px rgba(255, 255, 255, 0.85),
-    inset 18px 0 26px -16px rgba(16, 44, 49, 0.13),
-    inset 0 10px 18px -12px rgba(255, 255, 255, 0.85),
-    inset 0 -16px 24px -14px rgba(16, 44, 49, 0.11);
+    inset -18px 0 26px -14px rgba(255, 255, 255, 0.42),
+    inset 18px 0 26px -16px rgba(16, 44, 49, 0.10);
   transform: rotateY(-90deg);
 }
 
@@ -802,9 +746,10 @@
 
 @media (max-width: 1020px) {
   .med-box-scene {
-    --box-depth: 112px;
-    --box-half: 56px;
-    padding: 36px 20px 72px 10px;
+    --box-depth: 120px;
+    --box-half: 60px;
+    --wall-depth: 96px;
+    padding: 36px 26px 82px 22px;
   }
   .med-box__side-rx-box,
   .med-box__seal,
@@ -822,8 +767,7 @@
   .med-box__top,
   .med-box__bottom,
   .med-box__back,
-  .med-box__corner-strip,
-  .med-box__edge,
+  .med-box__shell-slice,
   .med-box-controls {
     display: none;
   }
@@ -2558,7 +2502,7 @@
   margin-top: var(--space-6);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 16 / 9;
   border: 1px solid var(--border);
   background: var(--surface-alt);
   box-shadow: var(--shadow-md);
@@ -2791,12 +2735,12 @@
   transform: scale(1.04);
 }
 
-/* Sticky Rx Verification Workflow */
+/* Balanced Equal-Height Rx Verification Workflow */
 .rx-workflow {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: clamp(2.5rem, 5vw, 5rem);
-  align-items: start;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  align-items: stretch;
 }
 
 @media (max-width: 920px) {
@@ -2806,20 +2750,24 @@
 }
 
 .rx-workflow__sticky {
-  position: sticky;
-  top: calc(var(--nav-height) + 2rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
-@media (max-width: 920px) {
-  .rx-workflow__sticky {
-    position: static;
-  }
+.rx-steps-stack {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
 .rx-step-card {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: var(--space-5);
+  align-content: center;
+  flex: 1;
   padding: var(--space-6);
   background: var(--surface);
   backdrop-filter: var(--glass-blur);
@@ -2827,7 +2775,7 @@
   border: 1px solid var(--glass-rim);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xs);
-  margin-bottom: var(--space-4);
+  margin-bottom: 0;
   transition: border-color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
 }
 

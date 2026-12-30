@@ -399,7 +399,7 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="scroll-reveal">
+          <div className="rx-steps-stack scroll-reveal">
             {RX_STEPS.map((step, idx) => (
               <article
                 key={step.num}
